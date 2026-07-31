@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>平衡化學式挑戰</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        /* 隱藏原生單選框 */
+        .mode-radio {
+            display: none;
+        }
+        
+        /* 單選框選中樣式（綠色） */
+        .mode-radio:checked + label {
+            background-color: #10b981; /* emerald-500 */
+            color: white;
+            border-color: #10b981;
+            box-shadow: 0 4px 6px -1px rgba(16, 185, 129, 0.4);
+        }
+        
+        /* 未選中樣式 */
+        .mode-radio:not(:checked) + label {
+            background-color: white;
+            color: #4b5563;
+            border-color: #e5e7eb;
+        }
+
+        /* 題數選擇按鈕選中樣式 */
+        .count-btn.active {
+            background-color: #5b51d8;
+            color: white;
+            border-color: #5b51d8;
+        }
+
+        /* 係數下拉式選單特製樣式 */
+        .coeff-select {
+            appearance: none;
+            -webkit-appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%204b5563' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.4rem center;
+            background-size: 1rem;
+            padding-right: 1.8rem;
+        }
+    </style>
+</head>
+<body class="bg-[#f3f4f6] min-h-screen flex flex-col items-center justify-center font-sans p-4 relative text-gray-800">
+
+    <!-- ==================== 主頁面 CARD ==================== -->
+    <div id="view-menu" class="bg-white rounded-[2rem] shadow-xl overflow-hidden max-w-4xl w-full">
+        
+        <!-- 頂部藍色區域 (標題) -->
+        <div class="bg-[#2563eb] text-white text-center py-12 px-6 relative">
+            <button onclick="toggleLanguage()" class="absolute top-6 right-6 lg:right-8 bg-white border border-gray-200 rounded-full px-5 py-2.5 text-sm font-bold text-gray-800 shadow-sm hover:bg-gray-50 flex items-center gap-2 transition-colors">
+                <i class="fa-solid fa-language text-gray-500"></i> <span id="btn-lang-text">English</span>
+            </button>
+
+            <div class="mb-4">
+                <i class="fa-solid fa-flask text-6xl text-yellow-300"></i>
+            </div>
+            <h1 id="txt-main-title" class="text-4xl font-bold mb-3 tracking-wide">平衡化學式挑戰</h1>
+            <p id="txt-main-subtitle" class="text-xl font-light tracking-wider opacity-95">考驗你對平衡化學反應方程式的熟悉度！</p>
+        </div>
+
+        <!-- 底部內容與按鈕 -->
+        <div class="p-8 md:p-10 flex flex-col gap-8">
+            
+            <div id="txt-main-banner" class="bg-[#f0f5ff] text-[#1e3a8a] rounded-2xl p-5 text-center text-lg font-medium tracking-wide">
+                準備好挑戰了嗎？題庫共包含 50 條化學反應式。請選擇難度級別開始挑戰。
+            </div>
+
+            <!-- 選擇難度區塊 -->
+            <div class="flex flex-col gap-3">
+                <h3 class="text-gray-700 font-bold text-lg px-2 flex items-center gap-2">
+                    <i class="fa-solid fa-sliders text-blue-500"></i> <span id="txt-select-mode">選擇難度</span>
+                </h3>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <!-- 基礎題 -->
+                    <div>
+                        <input type="radio" id="diff-basic" name="quiz-diff" value="basic" class="mode-radio" checked>
+                        <label for="diff-basic" class="cursor-pointer border-2 rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 h-full">
+                            <i class="fa-solid fa-seedling text-2xl mb-1"></i>
+                            <span id="txt-diff-basic" class="font-bold text-lg">基礎題</span>
+                        </label>
+                    </div>
+                    <!-- 進階題 -->
+                    <div>
+                        <input type="radio" id="diff-advanced" name="quiz-diff" value="advanced" class="mode-radio">
+                        <label for="diff-advanced" class="cursor-pointer border-2 rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 h-full">
+                            <i class="fa-solid fa-fire text-2xl mb-1"></i>
+                            <span id="txt-diff-advanced" class="font-bold text-lg">進階題</span>
+                        </label>
+                    </div>
+                    <!-- 挑戰題 -->
+                    <div>
+                        <input type="radio" id="diff-challenge" name="quiz-diff" value="challenge" class="mode-radio">
+                        <label for="diff-challenge" class="cursor-pointer border-2 rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 h-full">
+                            <i class="fa-solid fa-crown text-2xl mb-1"></i>
+                            <span id="txt-diff-challenge" class="font-bold text-lg">挑戰題</span>
+                        </label>
+                    </div>
+                    <!-- 綜合題 -->
+                    <div>
+                        <input type="radio" id="diff-mixed" name="quiz-diff" value="mixed" class="mode-radio">
+                        <label for="diff-mixed" class="cursor-pointer border-2 rounded-2xl p-5 flex flex-col items-center justify-center gap-2 transition-all duration-200 hover:opacity-90 h-full">
+                            <i class="fa-solid fa-layer-group text-2xl mb-1"></i>
+                            <span id="txt-diff-mixed" class="font-bold text-lg">綜合題</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部動作按鈕區塊 -->
+            <div>
+                <button onclick="openTrainingModal()" class="w-full bg-[#3b82f6] hover:bg-[#2563eb] text-white rounded-2xl p-6 text-2xl font-bold flex items-center justify-center gap-3 transition-colors shadow-md">
+                    <i class="fa-solid fa-dumbbell"></i> <span id="txt-btn-training">訓練模式</span>
+                </button>
+            </div>
+            
+        </div>
+    </div>
+
+    <!-- ==================== 訓練模式彈窗 (MODAL) ==================== -->
+    <div id="modal-training" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-[2rem] p-8 max-w-md w-full shadow-2xl relative">
+            
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-extrabold text-gray-800 flex items-center gap-2">
+                    <span>🎲</span> <span id="txt-modal-title">挑戰題數：</span>
+                </h3>
+                <button onclick="closeTrainingModal()" class="text-gray-400 hover:text-gray-600 text-2xl font-bold p-1">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-4 gap-3 mb-6" id="count-buttons-container">
+                <button onclick="selectCount(5)" class="count-btn border-2 border-gray-200 rounded-2xl py-4 text-xl font-bold text-gray-700 transition-all hover:border-[#5b51d8]">5</button>
+                <button onclick="selectCount(10)" class="count-btn active border-2 border-gray-200 rounded-2xl py-4 text-xl font-bold text-gray-700 transition-all hover:border-[#5b51d8]">10</button>
+                <button onclick="selectCount(15)" class="count-btn border-2 border-gray-200 rounded-2xl py-4 text-xl font-bold text-gray-700 transition-all hover:border-[#5b51d8]">15</button>
+                <button onclick="selectCount('all')" class="count-btn border-2 border-gray-200 rounded-2xl py-4 text-xl font-bold text-gray-700 transition-all hover:border-[#5b51d8]" id="btn-count-all">全部</button>
+            </div>
+
+            <!-- 新增：參考圖2的自訂題數輸入框設計 -->
+            <div class="flex items-center gap-4 mb-8">
+                <input type="number" id="custom-count" min="1" oninput="handleCustomCount(this.value)" class="w-full flex-1 bg-white border-2 border-gray-200 rounded-2xl px-5 py-3 text-2xl font-black text-gray-800 transition-all outline-none focus:border-[#5b51d8] shadow-sm">
+                <span id="txt-max-questions" class="text-xl font-bold text-gray-500 whitespace-nowrap">/ 20 題</span>
+            </div>
+
+            <button id="txt-btn-start" onclick="startTrainingQuiz()" class="w-full bg-[#5b51d8] hover:bg-[#4a42be] text-white rounded-2xl py-4 text-xl font-bold flex items-center justify-center gap-2 shadow-lg shadow-indigo-200 transition-all">
+                🚀 開始挑戰
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== 答題介面 CARD ==================== -->
+    <div id="view-quiz" class="hidden max-w-3xl w-full flex-col items-center gap-6">
+        
+        <div class="w-full flex justify-between items-center px-2">
+            <button onclick="quitQuiz()" class="text-gray-500 hover:text-gray-800 font-bold flex items-center gap-2 bg-white px-4 py-2 rounded-xl shadow-sm border border-gray-200">
+                <i class="fa-solid fa-house"></i> <span id="txt-btn-home">返回主頁</span>
+            </button>
+            <div id="quiz-status-badge" class="bg-blue-100 text-blue-800 font-bold px-4 py-2 rounded-xl text-sm"></div>
+        </div>
+
+        <div class="bg-white rounded-[2.5rem] p-6 md:p-10 w-full text-center flex flex-col items-center gap-6 shadow-xl border border-blue-50">
+            
+            <div class="text-blue-600 font-bold text-xl tracking-wider" id="quiz-prompt">請選擇合適的係數平衡方程式</div>
+            
+            <span class="bg-blue-50 text-blue-700 font-bold px-4 py-1.5 rounded-full text-sm" id="quiz-question-num">第 1 題</span>
+
+            <!-- 化學方程式互動區域 (數字選擇樣式) -->
+            <div class="w-full my-4 bg-gray-50 rounded-3xl p-6 md:p-8 border border-gray-200 flex flex-wrap items-center justify-center gap-3 md:gap-4 text-2xl md:text-3xl font-black text-gray-800 shadow-inner" id="equation-container">
+                <!-- 由 JavaScript 動態繪製 -->
+            </div>
+
+            <!-- 提示區塊 -->
+            <div id="quiz-hint-box" class="hidden w-full bg-amber-50 border border-amber-200 rounded-2xl p-4 text-amber-800 text-base font-medium transition-all">
+            </div>
+
+            <div id="quiz-feedback" class="hidden w-full p-4 rounded-2xl text-center font-bold text-lg"></div>
+
+            <!-- 操作按鈕區 -->
+            <div class="w-full flex flex-col gap-3 items-center">
+                <button id="btn-submit" onclick="submitAnswer()" class="w-full max-w-md bg-[#1e293b] hover:bg-[#0f172a] text-white rounded-2xl py-4 text-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-gray-200">
+                    <span id="txt-btn-check">檢查答案</span>
+                </button>
+
+                <button id="btn-toggle-hint" onclick="toggleHint()" class="text-gray-500 hover:text-blue-600 font-semibold text-sm flex items-center gap-1 mt-1 transition-colors">
+                    <i class="fa-regular fa-circle-question"></i> <span id="txt-btn-hint">需要提示嗎？</span>
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- ==================== 結算介面 ==================== -->
+    <div id="view-result" class="hidden bg-white rounded-[2rem] p-8 md:p-12 max-w-lg w-full text-center shadow-xl flex-col items-center gap-6">
+        <div id="result-icon" class="text-6xl text-yellow-400 mb-2">🏆</div>
+        <h2 id="result-title" class="text-3xl font-extrabold text-gray-800">挑戰完成！</h2>
+        
+        <div class="bg-gray-50 rounded-2xl p-6 w-full flex flex-col gap-3 border border-gray-100">
+            <div class="flex justify-between items-center text-lg">
+                <span id="txt-lbl-score" class="text-gray-500 font-bold">最終得分：</span>
+                <span id="result-score" class="text-2xl font-black text-blue-600">0 / 0</span>
+            </div>
+            <div class="flex justify-between items-center text-lg">
+                <span id="txt-lbl-accuracy" class="text-gray-500 font-bold">正確率：</span>
+                <span id="result-accuracy" class="text-2xl font-black text-green-600">0%</span>
+            </div>
+            <div class="flex justify-between items-center text-lg">
+                <span id="txt-lbl-time" class="text-gray-500 font-bold">用時：</span>
+                <span id="result-time" class="text-xl font-bold text-purple-600">0 秒</span>
+            </div>
+            <div class="flex justify-between items-center text-lg">
+                <span id="txt-lbl-date" class="text-gray-500 font-bold">日期：</span>
+                <span id="result-date" class="text-base font-bold text-gray-700">--</span>
+            </div>
+        </div>
+
+        <button onclick="quitQuiz()" class="w-full bg-[#2563eb] hover:bg-[#1d4ed8] text-white rounded-2xl py-4 text-xl font-bold transition-all shadow-md">
+            <span id="txt-result-home">返回主頁</span>
+        </button>
+    </div>
+
+
+    <script>
+        // 50 條化學反應式數據庫 (包含基礎題、進階題、挑戰題)
+        const equationsData = [
+            // ===== 基礎題 (Basic - 20條) =====
+            { difficulty: 'basic', reactants: ['H2', 'O2'], products: ['H2O'], coeffs: [2, 1, 2], hint: '留意氧原子的數量平衡，先設定水分子為2。' },
+            { difficulty: 'basic', reactants: ['N2', 'H2'], products: ['NH3'], coeffs: [1, 3, 2], hint: '先平衡氮原子，再調整氫原子。' },
+            { difficulty: 'basic', reactants: ['Na', 'Cl2'], products: ['NaCl'], coeffs: [2, 1, 2], hint: '氯氣是雙原子分子，需要2個鈉原子配對。' },
+            { difficulty: 'basic', reactants: ['Mg', 'O2'], products: ['MgO'], coeffs: [2, 1, 2], hint: '氧氣燃燒生成氧化鎂，氧原子數需一致。' },
+            { difficulty: 'basic', reactants: ['K', 'Cl2'], products: ['KCl'], coeffs: [2, 1, 2], hint: '鉀與氯氣反應，生成氯化鉀。' },
+            { difficulty: 'basic', reactants: ['C', 'O2'], products: ['CO2'], coeffs: [1, 1, 1], hint: '碳完全燃燒生成二氧化碳，係數皆為 1。' },
+            { difficulty: 'basic', reactants: ['CO', 'O2'], products: ['CO2'], coeffs: [2, 1, 2], hint: '一氧化碳繼續氧化為二氧化碳。' },
+            { difficulty: 'basic', reactants: ['H2O'], products: ['H2', 'O2'], coeffs: [2, 2, 1], hint: '水的電解分解反應。' },
+            { difficulty: 'basic', reactants: ['HgO'], products: ['Hg', 'O2'], coeffs: [2, 2, 1], hint: '氧化汞受熱分解生成汞和氧氣。' },
+            { difficulty: 'basic', reactants: ['H2O2'], products: ['H2O', 'O2'], coeffs: [2, 2, 1], hint: '過氧化氫（雙氧水）催化分解。' },
+            { difficulty: 'basic', reactants: ['Zn', 'HCl'], products: ['ZnCl2', 'H2'], coeffs: [1, 2, 1, 1], hint: '鋅與鹽酸反應生成氫氣，鹽酸係數為2。' },
+            { difficulty: 'basic', reactants: ['Mg', 'HCl'], products: ['MgCl2', 'H2'], coeffs: [1, 2, 1, 1], hint: '鎂與稀鹽酸反應置換出氫氣。' },
+            { difficulty: 'basic', reactants: ['CaCO3'], products: ['CaO', 'CO2'], coeffs: [1, 1, 1], hint: '碳酸鈣高溫分解，反應式天然平衡。' },
+            { difficulty: 'basic', reactants: ['AgNO3', 'NaCl'], products: ['AgCl', 'NaNO3'], coeffs: [1, 1, 1, 1], hint: '複分解沉澱反應，原式已平衡。' },
+            { difficulty: 'basic', reactants: ['CH4', 'O2'], products: ['CO2', 'H2O'], coeffs: [1, 2, 1, 2], hint: '甲烷燃燒：先平衡碳，再平衡氫，最後平衡氧。' },
+            { difficulty: 'basic', reactants: ['Fe', 'O2'], products: ['Fe2O3'], coeffs: [4, 3, 2], hint: '鐵生鏽/燃燒生成氧化鐵，最小公倍數為6個氧原子。' },
+            { difficulty: 'basic', reactants: ['Al', 'O2'], products: ['Al2O3'], coeffs: [4, 3, 2], hint: '鋁氧化反應，氧原子總數為6。' },
+            { difficulty: 'basic', reactants: ['P', 'O2'], products: ['P2O5'], coeffs: [4, 5, 2], hint: '磷燃燒生成五氧化二磷，氧原子總數為10。' },
+            { difficulty: 'basic', reactants: ['S', 'O2'], products: ['SO2'], coeffs: [1, 1, 1], hint: '硫燃燒生成二氧化硫。' },
+            { difficulty: 'basic', reactants: ['BaCl2', 'Na2SO4'], products: ['BaSO4', 'NaCl'], coeffs: [1, 1, 1, 2], hint: '氯化鈉前面需要係數2。' },
+
+            // ===== 進階題 (Advanced - 18條) =====
+            { difficulty: 'advanced', reactants: ['C3H8', 'O2'], products: ['CO2', 'H2O'], coeffs: [1, 5, 3, 4], hint: '丙烷燃燒：3個CO2、4個H2O，共需5個O2。' },
+            { difficulty: 'advanced', reactants: ['C2H4', 'O2'], products: ['CO2', 'H2O'], coeffs: [1, 3, 2, 2], hint: '乙烯燃燒：生成2個CO2和2個H2O。' },
+            { difficulty: 'advanced', reactants: ['C2H5OH', 'O2'], products: ['CO2', 'H2O'], coeffs: [1, 3, 2, 3], hint: '乙醇燃燒：留意乙醇本身含有1個氧原子。' },
+            { difficulty: 'advanced', reactants: ['Al', 'HCl'], products: ['AlCl3', 'H2'], coeffs: [2, 6, 2, 3], hint: '鋁與鹽酸反應：氯與氫的公倍數，鹽酸係數為6。' },
+            { difficulty: 'advanced', reactants: ['Fe', 'H2O'], products: ['Fe3O4', 'H2'], coeffs: [3, 4, 1, 4], hint: '鐵與高溫水蒸氣反應生成四氧化三鐵。' },
+            { difficulty: 'advanced', reactants: ['Cu', 'AgNO3'], products: ['Cu(NO3)2', 'Ag'], coeffs: [1, 2, 1, 2], hint: '銅置換硝酸銀中的銀，硝酸根需平衡。' },
+            { difficulty: 'advanced', reactants: ['NaOH', 'H2SO4'], products: ['Na2SO4', 'H2O'], coeffs: [2, 1, 1, 2], hint: '酸鹼中和：2個NaOH生成2個水分子。' },
+            { difficulty: 'advanced', reactants: ['Al(OH)3', 'HCl'], products: ['AlCl3', 'H2O'], coeffs: [1, 3, 1, 3], hint: '氫氧化鋁中和反應：3個HCl生成3個水。' },
+            { difficulty: 'advanced', reactants: ['Fe2O3', 'CO'], products: ['Fe', 'CO2'], coeffs: [1, 3, 2, 3], hint: '高爐煉鐵：一氧化碳奪取氧化鐵中的氧。' },
+            { difficulty: 'advanced', reactants: ['Pb(NO3)2', 'KI'], products: ['PbI2', 'KNO3'], coeffs: [1, 2, 1, 2], hint: '硝酸鉛與碘化鉀沉澱反應。' },
+            { difficulty: 'advanced', reactants: ['Mg3N2', 'H2O'], products: ['Mg(OH)2', 'NH3'], coeffs: [1, 6, 3, 2], hint: '氮化鎂水解：生成3個氫氧化鎂及2個氨氣。' },
+            { difficulty: 'advanced', reactants: ['NH3', 'O2'], products: ['NO', 'H2O'], coeffs: [4, 5, 4, 6], hint: '氨的催化氧化：氧原子總數為10。' },
+            { difficulty: 'advanced', reactants: ['KClO3'], products: ['KCl', 'O2'], coeffs: [2, 2, 3], hint: '氯酸鉀加熱分解：氧原子公倍數為6。' },
+            { difficulty: 'advanced', reactants: ['Na', 'H2O'], products: ['NaOH', 'H2'], coeffs: [2, 2, 2, 1], hint: '鈉與水劇烈反應：氫原子需調整為偶數。' },
+            { difficulty: 'advanced', reactants: ['C2H6', 'O2'], products: ['CO2', 'H2O'], coeffs: [2, 7, 4, 6], hint: '乙烷燃燒：全數乘以2以消除分數氧分子。' },
+            { difficulty: 'advanced', reactants: ['C2H2', 'O2'], products: ['CO2', 'H2O'], coeffs: [2, 5, 4, 2], hint: '乙炔燃燒：5個氧氣分子平衡右方。' },
+            { difficulty: 'advanced', reactants: ['Cl2', 'KI'], products: ['KCl', 'I2'], coeffs: [1, 2, 2, 1], hint: '氯氣置換碘化鉀中的碘。' },
+            { difficulty: 'advanced', reactants: ['Ca(OH)2', 'CO2'], products: ['CaCO3', 'H2O'], coeffs: [1, 1, 1, 1], hint: '澄清石灰水檢驗二氧化碳，方程式天然平衡。' },
+
+            // ===== 挑戰題 (Challenge - 12條) =====
+            { difficulty: 'challenge', reactants: ['C4H10', 'O2'], products: ['CO2', 'H2O'], coeffs: [2, 13, 8, 10], hint: '丁烷燃燒：全數乘以2，需要13個氧分子。' },
+            { difficulty: 'challenge', reactants: ['C6H12O6', 'O2'], products: ['CO2', 'H2O'], coeffs: [1, 6, 6, 6], hint: '葡萄糖細胞呼吸/燃燒：6個O2生成6個CO2和6個H2O。' },
+            { difficulty: 'challenge', reactants: ['KMnO4', 'HCl'], products: ['KCl', 'MnCl2', 'H2O', 'Cl2'], coeffs: [2, 16, 2, 2, 8, 5], hint: '高錳酸鉀與濃鹽酸反應，鹽酸係數高達 16！' },
+            { difficulty: 'challenge', reactants: ['Cu', 'HNO3'], products: ['Cu(NO3)2', 'NO2', 'H2O'], coeffs: [1, 4, 1, 2, 2], hint: '銅與濃硝酸反應：生成二氧化氮與水。' },
+            { difficulty: 'challenge', reactants: ['Cu', 'HNO3'], products: ['Cu(NO3)2', 'NO', 'H2O'], coeffs: [3, 8, 3, 2, 4], hint: '銅與稀硝酸反應：係數為 3, 8, 3, 2, 4。' },
+            { difficulty: 'challenge', reactants: ['FeS2', 'O2'], products: ['Fe2O3', 'SO2'], coeffs: [4, 11, 2, 8], hint: '黃鐵礦煅燒：4個FeS2配11個O2。' },
+            { difficulty: 'challenge', reactants: ['P4', 'O2'], products: ['P4O10'], coeffs: [1, 5, 1], hint: '白磷完全氧化生成十氧化四磷。' },
+            { difficulty: 'challenge', reactants: ['Al2(SO4)3', 'NaOH'], products: ['Al(OH)3', 'Na2SO4'], coeffs: [1, 6, 2, 3], hint: '硫酸鋁與氫氧化鈉複分解。' },
+            { difficulty: 'challenge', reactants: ['NO2', 'H2O'], products: ['HNO3', 'NO'], coeffs: [3, 1, 2, 1], hint: '二氧化氮溶於水發生歧化反應。' },
+            { difficulty: 'challenge', reactants: ['K2Cr2O7', 'HCl'], products: ['KCl', 'CrCl3', 'H2O', 'Cl2'], coeffs: [1, 14, 2, 2, 7, 3], hint: '重鉻酸鉀氧化鹽酸：需要 14 個 HCl。' },
+            { difficulty: 'challenge', reactants: ['FeSO4', 'KMnO4', 'H2SO4'], products: ['Fe2(SO4)3', 'MnSO4', 'K2SO4', 'H2O'], coeffs: [10, 2, 8, 5, 2, 1, 8], hint: '複雜氧化還原滴定反應：10個硫酸亞鐵需要2個高錳酸鉀。' },
+            { difficulty: 'challenge', reactants: ['Ca3(PO4)2', 'SiO2', 'C'], products: ['CaSiO3', 'CO', 'P4'], coeffs: [2, 6, 10, 6, 10, 1], hint: '工業製磷反應：反應物包含3種，留意碳與矽的平衡。' }
+        ];
+
+        let currentLang = 'zh';
+        const translations = {
+            zh: {
+                langBtn: 'English',
+                title: '平衡化學式挑戰',
+                subtitle: '考驗你對平衡化學反應方程式的熟悉度！',
+                banner: '準備好挑戰了嗎？題庫共包含 50 條化學反應式。請選擇難度級別開始挑戰。',
+                selectMode: '選擇難度',
+                diffBasic: '基礎題',
+                diffAdvanced: '進階題',
+                diffChallenge: '挑戰題',
+                diffMixed: '綜合題',
+                btnTraining: '訓練模式',
+                modalTitle: '挑戰題數：',
+                btnStart: '🚀 開始挑戰',
+                btnHome: '返回主頁',
+                promptText: '請選擇合適的數字係數以平衡化學方程式',
+                btnCheck: '檢查答案',
+                btnNext: '下一題',
+                btnHint: '需要提示嗎？',
+                btnHideHint: '隱藏提示',
+                correct: '🎉 回答正確！化學方程式已成功平衡！',
+                incorrect: '❌ 答案不正確，請再試一次或參考提示。',
+                trainingMode: '訓練模式',
+                questionNum: '第 %d 題',
+                resSuccess: '太棒了！挑戰完成！',
+                resSuccessGood: '繼續加油！挑戰完成！',
+                resScore: '最終得分：',
+                resAccuracy: '正確率：',
+                resTime: '用時：',
+                resDate: '日期：',
+                btnCountAll: '全部'
+            },
+            en: {
+                langBtn: '中文',
+                title: 'Chemical Equation Challenge',
+                subtitle: 'Test your skills in balancing chemical equations!',
+                banner: 'Ready for the challenge? Includes 50 chemical equations. Select a difficulty level.',
+                selectMode: 'Select Difficulty',
+                diffBasic: 'Basic',
+                diffAdvanced: 'Advanced',
+                diffChallenge: 'Challenge',
+                diffMixed: 'Mixed',
+                btnTraining: 'Training Mode',
+                modalTitle: 'Number of Questions:',
+                btnStart: '🚀 Start Challenge',
+                btnHome: 'Return Home',
+                promptText: 'Select coefficients to balance the equation',
+                btnCheck: 'Check Answer',
+                btnNext: 'Next Question',
+                btnHint: 'Need a hint?',
+                btnHideHint: 'Hide Hint',
+                correct: '🎉 Correct! The equation is balanced!',
+                incorrect: '❌ Not balanced yet. Try again or check the hint.',
+                trainingMode: 'Training Mode',
+                questionNum: 'Question %d',
+                resSuccess: 'Awesome! Challenge Completed!',
+                resSuccessGood: 'Keep it up! Challenge Completed!',
+                resScore: 'Final Score:',
+                resAccuracy: 'Accuracy:',
+                resTime: 'Time Spent:',
+                resDate: 'Date:',
+                btnCountAll: 'All'
+            }
+        };
+
+        let selectedDifficulty = "basic"; 
+        let selectedQuestionCount = 10;
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let score = 0;
+        let isAnswerChecked = false;
+        let quizStartTime = null;
+
+        // 依難度取得題目清單 (含綜合題邏輯)
+        function getQuestionsByDifficulty(diff) {
+            if (diff === 'mixed') {
+                return equationsData; // 綜合題回傳全部 50 題
+            }
+            return equationsData.filter(q => q.difficulty === diff);
+        }
+
+        // 語言切換
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'en' : 'zh';
+            updateUILanguage();
+        }
+
+        function updateUILanguage() {
+            const t = translations[currentLang];
+            
+            document.getElementById("btn-lang-text").innerText = t.langBtn;
+            document.getElementById("txt-main-title").innerText = t.title;
+            document.getElementById("txt-main-subtitle").innerText = t.subtitle;
+            document.getElementById("txt-main-banner").innerText = t.banner;
+            document.getElementById("txt-select-mode").innerText = t.selectMode;
+            document.getElementById("txt-diff-basic").innerText = t.diffBasic;
+            document.getElementById("txt-diff-advanced").innerText = t.diffAdvanced;
+            document.getElementById("txt-diff-challenge").innerText = t.diffChallenge;
+            document.getElementById("txt-diff-mixed").innerText = t.diffMixed;
+            document.getElementById("txt-btn-training").innerText = t.btnTraining;
+
+            document.getElementById("txt-modal-title").innerText = t.modalTitle;
+            document.getElementById("txt-btn-start").innerText = t.btnStart;
+            document.getElementById("btn-count-all").innerText = t.btnCountAll;
+
+            document.getElementById("txt-btn-home").innerText = t.btnHome;
+            document.getElementById("txt-result-home").innerText = t.btnHome;
+            document.getElementById("txt-lbl-score").innerText = t.resScore;
+            document.getElementById("txt-lbl-accuracy").innerText = t.resAccuracy;
+            document.getElementById("txt-lbl-time").innerText = t.resTime;
+            document.getElementById("txt-lbl-date").innerText = t.resDate;
+
+            // 如果訓練彈窗開啟時切換語言，同步更新總題數文字
+            if (document.getElementById("modal-training").classList.contains("flex")) {
+                const filtered = getQuestionsByDifficulty(selectedDifficulty);
+                document.getElementById("txt-max-questions").innerText = `/ ${filtered.length} ${currentLang === 'zh' ? '題' : 'Q'}`;
+            }
+
+            if (!document.getElementById("view-quiz").classList.contains("hidden")) {
+                renderQuestion();
+            }
+        }
+
+        // 格式化化學式數字為下標（例如 H2O -> H₂O）
+        function formatFormulaHTML(formula) {
+            return formula.replace(/([A-Za-z\)]+)(\d+)/g, '$1<sub>$2</sub>');
+        }
+
+        function openTrainingModal() {
+            selectedDifficulty = document.querySelector('input[name="quiz-diff"]:checked').value;
+            const filtered = getQuestionsByDifficulty(selectedDifficulty);
+            
+            // 依照圖2設計，在輸入框右側顯示總題數
+            document.getElementById("txt-max-questions").innerText = `/ ${filtered.length} ${currentLang === 'zh' ? '題' : 'Q'}`;
+            document.getElementById("modal-training").classList.remove("hidden");
+            document.getElementById("modal-training").classList.add("flex");
+
+            // 預設選擇 10 題或全部
+            selectCount(Math.min(10, filtered.length));
+        }
+
+        function closeTrainingModal() {
+            document.getElementById("modal-training").classList.add("hidden");
+            document.getElementById("modal-training").classList.remove("flex");
+        }
+
+        function selectCount(count) {
+            const filtered = getQuestionsByDifficulty(selectedDifficulty);
+            
+            if (count === 'all') {
+                selectedQuestionCount = filtered.length;
+            } else {
+                selectedQuestionCount = Math.min(count, filtered.length);
+            }
+            
+            // 點選按鈕時，同步將數值更新至自訂輸入框
+            if (document.getElementById("custom-count")) {
+                document.getElementById("custom-count").value = selectedQuestionCount;
+            }
+
+            document.querySelectorAll("#count-buttons-container .count-btn").forEach(btn => {
+                if((btn.id === "btn-count-all" && count === 'all') || parseInt(btn.innerText) === selectedQuestionCount) {
+                    btn.classList.add("active");
+                } else {
+                    btn.classList.remove("active");
+                }
+            });
+        }
+
+        // 新增：處理使用者手動輸入的題數邏輯
+        function handleCustomCount(val) {
+            const filtered = getQuestionsByDifficulty(selectedDifficulty);
+            let count = parseInt(val);
+            
+            if (isNaN(count) || count < 1) {
+                return; 
+            }
+            
+            // 限制最大題數為該難度的上限
+            selectedQuestionCount = Math.min(count, filtered.length);
+            
+            // 如果輸入超過最大題數，自動將輸入框修正為最大值
+            if (count > filtered.length) {
+                document.getElementById("custom-count").value = filtered.length;
+            }
+
+            // 與上方的預設按鈕進行狀態同步
+            document.querySelectorAll("#count-buttons-container .count-btn").forEach(btn => {
+                if (btn.id === "btn-count-all" && selectedQuestionCount === filtered.length) {
+                    btn.classList.add("active");
+                } else if (parseInt(btn.innerText) === selectedQuestionCount) {
+                    btn.classList.add("active");
+                } else {
+                    btn.classList.remove("active");
+                }
+            });
+        }
+
+        function startTrainingQuiz() {
+            closeTrainingModal();
+            initQuiz();
+        }
+
+        function shuffleArray(array) {
+            const arr = [...array];
+            for (let i = arr.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [arr[i], arr[j]] = [arr[j], arr[i]];
+            }
+            return arr;
+        }
+
+        function initQuiz() {
+            const filtered = getQuestionsByDifficulty(selectedDifficulty);
+            const shuffled = shuffleArray(filtered);
+            activeQuestions = shuffled.slice(0, selectedQuestionCount);
+            currentIndex = 0;
+            score = 0;
+            isAnswerChecked = false;
+            quizStartTime = Date.now();
+
+            document.getElementById("view-menu").classList.add("hidden");
+            document.getElementById("view-result").classList.add("hidden");
+            document.getElementById("view-result").classList.remove("flex");
+            document.getElementById("view-quiz").classList.remove("hidden");
+            document.getElementById("view-quiz").classList.add("flex");
+
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            isAnswerChecked = false;
+            const q = activeQuestions[currentIndex];
+            const t = translations[currentLang];
+            
+            // 隱藏提示盒及反饋
+            document.getElementById("quiz-hint-box").classList.add("hidden");
+            document.getElementById("quiz-hint-box").innerText = "";
+            document.getElementById("txt-btn-hint").innerText = t.btnHint;
+
+            const statusBadge = document.getElementById("quiz-status-badge");
+            statusBadge.innerText = `${t.trainingMode} (${currentIndex + 1}/${activeQuestions.length})`;
+
+            document.getElementById("quiz-question-num").innerText = t.questionNum.replace("%d", currentIndex + 1);
+            document.getElementById("quiz-prompt").innerText = t.promptText;
+
+            // 繪製方程式及數字下拉選單
+            const eqContainer = document.getElementById("equation-container");
+            eqContainer.innerHTML = "";
+
+            let elementIndex = 0;
+
+            // 生成反應物 (Reactants)
+            q.reactants.forEach((reactant, idx) => {
+                eqContainer.appendChild(createSelectElement(elementIndex));
+                
+                const formulaSpan = document.createElement("span");
+                formulaSpan.className = "inline-block px-1";
+                formulaSpan.innerHTML = formatFormulaHTML(reactant);
+                eqContainer.appendChild(formulaSpan);
+
+                if (idx < q.reactants.length - 1) {
+                    const plusSpan = document.createElement("span");
+                    plusSpan.className = "text-gray-400 mx-1 font-normal";
+                    plusSpan.innerText = "+";
+                    eqContainer.appendChild(plusSpan);
+                }
+                elementIndex++;
+            });
+
+            // 生成反應箭號 ➔
+            const arrowSpan = document.createElement("span");
+            arrowSpan.className = "text-blue-600 my-2 md:my-0 md:mx-3 text-3xl md:text-4xl";
+            arrowSpan.innerText = "➔";
+            eqContainer.appendChild(arrowSpan);
+
+            // 生成生成物 (Products)
+            q.products.forEach((product, idx) => {
+                eqContainer.appendChild(createSelectElement(elementIndex));
+                
+                const formulaSpan = document.createElement("span");
+                formulaSpan.className = "inline-block px-1";
+                formulaSpan.innerHTML = formatFormulaHTML(product);
+                eqContainer.appendChild(formulaSpan);
+
+                if (idx < q.products.length - 1) {
+                    const plusSpan = document.createElement("span");
+                    plusSpan.className = "text-gray-400 mx-1 font-normal";
+                    plusSpan.innerText = "+";
+                    eqContainer.appendChild(plusSpan);
+                }
+                elementIndex++;
+            });
+
+            const feedbackElem = document.getElementById("quiz-feedback");
+            feedbackElem.className = "hidden w-full p-4 rounded-2xl text-center font-bold text-lg";
+            feedbackElem.innerText = "";
+
+            const submitBtn = document.getElementById("btn-submit");
+            document.getElementById("txt-btn-check").innerText = t.btnCheck;
+            submitBtn.className = "w-full max-w-md bg-[#1e293b] hover:bg-[#0f172a] text-white rounded-2xl py-4 text-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-gray-200";
+        }
+
+        // 建立數字下拉選單，讓學生直接選擇係數（非手動輸入）
+        function createSelectElement(index) {
+            const select = document.createElement("select");
+            select.id = `coeff-select-${index}`;
+            select.className = "coeff-select bg-white border-2 border-gray-300 focus:border-blue-500 rounded-xl px-3 py-1 text-2xl font-black text-gray-800 shadow-sm outline-none cursor-pointer hover:border-gray-400 transition-colors";
+            
+            // 下拉選項 1 至 20
+            for (let i = 1; i <= 20; i++) {
+                const opt = document.createElement("option");
+                opt.value = i;
+                opt.innerText = i;
+                select.appendChild(opt);
+            }
+            select.value = 1; // 預設係數為 1
+            return select;
+        }
+
+        function toggleHint() {
+            const hintBox = document.getElementById("quiz-hint-box");
+            const t = translations[currentLang];
+            const q = activeQuestions[currentIndex];
+
+            if (hintBox.classList.contains("hidden")) {
+                hintBox.innerText = `💡 提示：${q.hint}`;
+                hintBox.classList.remove("hidden");
+                document.getElementById("txt-btn-hint").innerText = t.btnHideHint;
+            } else {
+                hintBox.classList.add("hidden");
+                document.getElementById("txt-btn-hint").innerText = t.btnHint;
+            }
+        }
+
+        function submitAnswer() {
+            const t = translations[currentLang];
+            const q = activeQuestions[currentIndex];
+
+            if (isAnswerChecked) {
+                currentIndex++;
+                if (currentIndex < activeQuestions.length) {
+                    renderQuestion();
+                } else {
+                    finishQuiz();
+                }
+                return;
+            }
+
+            // 收集學生選取的係數
+            const totalElements = q.reactants.length + q.products.length;
+            let userCoeffs = [];
+            for (let i = 0; i < totalElements; i++) {
+                const val = parseInt(document.getElementById(`coeff-select-${i}`).value);
+                userCoeffs.push(val);
+            }
+
+            // 比對係數陣列
+            let isCorrect = true;
+            for (let i = 0; i < q.coeffs.length; i++) {
+                if (userCoeffs[i] !== q.coeffs[i]) {
+                    isCorrect = false;
+                    break;
+                }
+            }
+
+            // 停用選單
+            for (let i = 0; i < totalElements; i++) {
+                document.getElementById(`coeff-select-${i}`).disabled = true;
+            }
+
+            isAnswerChecked = true;
+            const feedbackElem = document.getElementById("quiz-feedback");
+
+            if (isCorrect) {
+                score++;
+                feedbackElem.innerText = t.correct;
+                feedbackElem.className = "w-full p-4 rounded-2xl text-center font-bold bg-green-100 text-green-800 border border-green-300 text-lg block";
+            } else {
+                feedbackElem.innerText = `${t.incorrect} 正確係數順序為：${q.coeffs.join(', ')}`;
+                feedbackElem.className = "w-full p-4 rounded-2xl text-center font-bold bg-red-100 text-red-800 border border-red-300 text-lg block";
+            }
+
+            const submitBtn = document.getElementById("btn-submit");
+            document.getElementById("txt-btn-check").innerText = t.btnNext;
+            submitBtn.className = "w-full max-w-md bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl py-4 text-2xl font-bold flex items-center justify-center gap-2 transition-all shadow-lg shadow-emerald-200";
+        }
+
+        function finishQuiz() {
+            const t = translations[currentLang];
+            document.getElementById("view-quiz").classList.add("hidden");
+            document.getElementById("view-quiz").classList.remove("flex");
+
+            const resultView = document.getElementById("view-result");
+            resultView.classList.remove("hidden");
+            resultView.classList.add("flex");
+
+            const total = activeQuestions.length;
+            const accuracy = total > 0 ? Math.round((score / total) * 100) : 0;
+
+            document.getElementById("result-icon").innerText = accuracy >= 80 ? "🏆" : "👍";
+            document.getElementById("result-title").innerText = accuracy >= 80 ? t.resSuccess : t.resSuccessGood;
+
+            document.getElementById("result-score").innerText = `${score} / ${total}`;
+            document.getElementById("result-accuracy").innerText = `${accuracy}%`;
+
+            const elapsedSec = quizStartTime ? Math.max(0, Math.floor((Date.now() - quizStartTime) / 1000)) : 0;
+            const mins = Math.floor(elapsedSec / 60);
+            const secs = elapsedSec % 60;
+            let timeStr = "";
+            if (currentLang === 'zh') {
+                timeStr = mins > 0 ? `${mins} 分 ${secs} 秒` : `${secs} 秒`;
+            } else {
+                timeStr = mins > 0 ? `${mins}m ${secs}s` : `${secs}s`;
+            }
+
+            const now = new Date();
+            const year = now.getFullYear();
+            const month = String(now.getMonth() + 1).padStart(2, '0');
+            const day = String(now.getDate()).padStart(2, '0');
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const dateStr = `${year}-${month}-${day} ${hours}:${minutes}`;
+
+            document.getElementById("result-time").innerText = timeStr;
+            document.getElementById("result-date").innerText = dateStr;
+        }
+
+        function quitQuiz() {
+            document.getElementById("view-quiz").classList.add("hidden");
+            document.getElementById("view-quiz").classList.remove("flex");
+            document.getElementById("view-result").classList.add("hidden");
+            document.getElementById("view-result").classList.remove("flex");
+            
+            document.getElementById("view-menu").classList.remove("hidden");
+        }
+    </script>
+</body>
+</html>
